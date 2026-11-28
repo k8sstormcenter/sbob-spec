@@ -2,11 +2,11 @@
 
 <dl class="status">
   <dt>Document</dt><dd>Software Bill of Behavior</dd>
-  <dt>Version</dt><dd>0.3.1</dd>
+  <dt>Version</dt><dd>0.3.2</dd>
   <dt>Stage</dt><dd>Proposed</dd>
 </dl>
 
-This file is the text of version 0.3.1 in one document, generated from the chapters under `spec/`. The chapters are the source; change them, not this file.
+This file is the text of version 0.3.2 in one document, generated from the chapters under `spec/`. The chapters are the source; change them, not this file.
 
 ## Contents
 
@@ -167,7 +167,7 @@ An implementation claims conformance for one or more classes. Each class names t
 
 ## 0.6 Versions
 
-**0.6.1** This specification is versioned with semantic versions. The version of this text is `0.3.1`. The registry carries its own `spec_version`: the version of the text in which its keys and values last changed, `0.3.0`.
+**0.6.1** This specification is versioned with semantic versions. The version of this text is `0.3.2`. The registry carries its own `spec_version`: the version of the text in which its keys and values last changed, `0.3.2`.
 
 **0.6.2** A document SHOULD carry the version it conforms to in the annotation `sbob/spec-version` (1.2.5), and MAY carry the grammar version it was authored against in the label `sbob/matcher-version`.
 
@@ -1718,7 +1718,7 @@ Status: normative.
 
 ## Scope
 
-The document that governs a subject can be written as several fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. This chapter defines how fragments are ordered, how their sections are combined, how a container's section is taken from a grouped document, how the combined document is projected into the match sets a rule engine evaluates, and the residual of an observed document against a governing one.
+The document that governs a subject can be written as several fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. This chapter defines how fragments are ordered, how their sections are combined, how a container's section is taken from a grouped document, how the combined document is projected into the match sets a rule engine evaluates, the residual of an observed document against a governing one, and the runtime stage that runtime fragments govern.
 
 Clause numbers have the form `4.<section>.<n>`.
 
@@ -1731,12 +1731,15 @@ A fragment is a document (chapter 1). Its class is the value of the label `sbob/
 | `base` | the behaviour the software needs wherever it runs |
 | `admission` | what the place of deployment adds |
 | `overlay` | later additions and withdrawals |
+| `runtime` | the behaviour of the container runtime while it sets up a container or enters it, before the program it starts runs |
 
 **4.1.1** A fragment MUST carry one class from the table above when it is part of a bundle.
 
+**4.1.2** A fragment of class `runtime` governs only the runtime stage of a container (4.7). It MUST NOT be combined with fragments of the other classes. Fragments of class `runtime` MUST be combined among themselves by 4.2 and 4.3, and the result is the runtime document of the subject.
+
 ## 4.2 Stack order
 
-**4.2.1** Fragments MUST be stacked by class in the order `base`, `admission`, `overlay`. A fragment whose class is not one of these stacks after all of them. Fragments of the same class keep their relative order.
+**4.2.1** Fragments MUST be stacked by class in the order `base`, `admission`, `overlay`. A fragment whose class is not one of these and is not `runtime` (4.1.2) stacks after all of them. Fragments of the same class keep their relative order.
 
 **4.2.2** A composer MUST produce the same combined document whatever order the fragments arrive in. Where two fragments of the same class carry conflicting values for a keyed entry (4.3.6, 4.3.7, 4.3.8), the composer MUST break the tie by a rule that depends only on the content of the fragments.
 
@@ -1948,6 +1951,22 @@ The residual of an observed section against a governing section is what the obse
 
 **4.6.5** For 4.6.2, an allow open entry with `processes` matches an observed open entry only for the executables it admits (1.4.16). An observed open entry MUST be in the residual with the processes that no matching allow entry admits; an observed entry without `processes` matches only an allow entry without `processes`.
 
+## 4.7 Runtime stage
+
+A container runtime sets up a container in processes it starts for that purpose. They run with the container's identity (its control group and mount namespace) until the program the container is to run replaces them. Entering a running container repeats this. This section defines which processes of a container belong to that stage and which document governs them.
+
+**4.7.1** A process attributed to a container belongs to the runtime stage of that container when it descends from a container runtime process that runs outside the container's mount namespace and no program replacement has completed on its line of descent from that runtime process down to itself. The checks the kernel makes while carrying out the program replacement that ends the stage belong to the stage.
+
+**4.7.2** Every other process attributed to the container is workload of the container: the process produced by a completed program replacement and every descendant of it. A container runtime run as a program inside the container is workload of that container.
+
+**4.7.3** A process whose line of descent is not known MUST be treated as workload. A verifier SHOULD count such processes.
+
+**4.7.4** Membership in the runtime stage MUST be decided from the line of descent and the program replacement alone. The process name, the path of the runtime's executable, the status of any document and the kind of the container MUST NOT decide it.
+
+**4.7.5** Observations of the runtime stage MUST NOT be recorded into a document of a class other than `runtime`, and MUST NOT be judged against one. A learner SHOULD record them into the runtime document of the container. A verifier MUST judge them against the runtime document when one governs the container; when none does, it MAY exempt them from the rules that depend on a document.
+
+**4.7.6** The runtime stage of each container is its own: the stage of an init container, a sidecar or a regular container, and the stage of every entry into a running container, belongs to the container it sets up or enters.
+
 ## Conformance
 
 A composer conforms to this chapter when it reproduces the examples marked `example:` in this chapter, meets the laws 4.3.15 to 4.3.17 on any input, and agrees with the reference composer on the conformance vectors for combining, section resolution and projection.
@@ -1957,6 +1976,7 @@ A composer conforms to this chapter when it reproduces the examples marked `exam
 - 4.3.6 replaces an entry without an identifier by the next one without an identifier, also within one fragment, so a fragment with two such entries keeps only the last. Producers SHOULD give every network entry an identifier until this is decided.
 - The replacement of a fragment by a newer version of itself (same bundle, class and name, higher `sbob/version`) is carried out by the verifier and is not specified in this version; see chapter 5.
 - The residual covers execs, opens, syscalls and capabilities. Network sections and endpoints are not part of it in this version.
+- The runtime stage (4.7) is defined for runtimes that start a container's program by a program replacement in a process they started. A runtime that starts it in another way is not covered in this version.
 - The tie-breaking rule of the reference composer (4.2.2) depends on the exact JSON encoding of a fragment. A second implementation that wants identical results under conflicting same-class fragments needs that encoding; it is not specified here.
 
 ## Changes from v0.0.4
