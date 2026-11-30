@@ -1,4 +1,4 @@
-spec_version: 0.3.0
+spec_version: 0.3.2
 prefix: sbob
 legacy_prefixes:
   - kubescape.io
@@ -75,7 +75,7 @@ labels:
     meaning: bundle a signed fragment belongs to
   - key: sbob/fragment-class
     legacy: signature.kubescape.io/fragment-class
-    values: [base, admission, overlay]
+    values: [base, admission, overlay, runtime]
     meaning: class of a signed fragment
   - key: sbob/version
     legacy: signature.kubescape.io/version
