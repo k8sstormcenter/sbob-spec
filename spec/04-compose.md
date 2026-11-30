@@ -4,7 +4,7 @@ Status: normative.
 
 ## Scope
 
-The document that governs a subject can be written as several fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. This chapter defines how fragments are ordered, how their sections are combined, how a container's section is taken from a grouped document, how the combined document is projected into the match sets a rule engine evaluates, the residual of an observed document against a governing one, and the runtime stage that runtime fragments govern.
+The document that governs a subject can be written as several fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. This chapter defines how fragments are ordered, how their sections are combined, how a container's section is taken from a grouped document, how the combined document is projected into the match sets a rule engine evaluates, the residual of an observed document against a governing one, the runtime stage that runtime fragments govern, and the lifecycle condition that limits a fragment to one state of its container.
 
 Clause numbers have the form `4.<section>.<n>`.
 
@@ -61,7 +61,7 @@ Combining takes the fragments in stack order and produces one document. "Later" 
 
 **4.3.13** A field unknown to the composer MUST be combined per key, a later value replacing an earlier one.
 
-**4.3.14** Per-container sections MUST be combined per list (`containers`, `initContainers`, `ephemeralContainers`) and per name, each pair of sections by 4.3.4 to 4.3.13, in order of first appearance of the name.
+**4.3.14** Per-container sections MUST be combined per list (`containers`, `initContainers`, `ephemeralContainers`) and per name, each pair of sections by 4.3.4 to 4.3.13 and 4.3.19, in order of first appearance of the name.
 
 **4.3.15** Combining MUST be associative: combining the fragments in steps gives the same document as combining them at once.
 
@@ -70,6 +70,8 @@ Combining takes the fragments in stack order and produces one document. "Later" 
 **4.3.17** An observation MUST be admitted by the combined document exactly when the union of the fragments' allow sections admits it and the union of their subtract sections does not deny it (2.9), whatever the order of the fragments. A subtract entry in any fragment withdraws a matching allow entry of any other fragment.
 
 **4.3.18** When two endpoint entries are equal except for `extensions` (4.3.5), or a network entry replaces an earlier one with the same identifier (4.3.6), their `extensions` MUST be combined key by key: a key present on one side is kept; a key present on both with values equal as compact JSON is kept once; a key present on both with different values MUST make the composition fail, naming the entry and the key. A composition MUST NOT drop such a key or keep only one of the values.
+
+**4.3.19** `until` MUST be the last value that is present (4.8.8).
 
 ```yaml example:merge
 fragments:
@@ -253,9 +255,84 @@ A container runtime sets up a container in processes it starts for that purpose.
 
 **4.7.6** The runtime stage of each container is its own: the stage of an init container, a sidecar or a regular container, and the stage of every entry into a running container, belongs to the container it sets up or enters.
 
+## 4.8 Lifecycle condition
+
+A container does other things while it starts than once it serves: an entrypoint script runs tools, reads and writes configuration and fetches data, then replaces itself by the program it starts. A fragment can be limited to one state of its container, so that what only the start needs is admitted only while the container starts. This section defines the states of a container, how they are decided, and how the state selects the fragments that are combined.
+
+<!-- fields: LifecycleCondition -->
+
+| field | type | description |
+|---|---|---|
+| `scope` | string | what the state belongs to: `container` |
+| `state` | string | the state in which the fragment applies |
+
+<!-- fields: LifecycleUntil -->
+
+| field | type | description |
+|---|---|---|
+| `exec` | string | path of the program whose start ends starting, 4.8.7 |
+| `serve` | list of ports | ports (1.4) whose first inbound packet ends starting, 4.8.7 |
+| `capSeconds` | integer | seconds after the start of the container at which starting ends at the latest, 4.8.7 |
+
+States of the scope `container`:
+
+| state | the container |
+|---|---|
+| `init` | is an init container that runs to completion |
+| `starting` | has started and has not reached the end of starting |
+| `running` | has reached the end of starting |
+
+**4.8.1** `when` is a list of conditions. A fragment without `when`, or with an empty `when`, applies in every state. A fragment with conditions applies to a container when every condition holds for it. A condition holds when its `scope` is `container` and its `state` is the state of the container. A condition with another scope, or with a state this version does not define, does not hold.
+
+**4.8.2** The document that governs a container MUST be combined by 4.2 and 4.3 from the fragments of its bundle that apply to it in its current state. A fragment that does not apply MUST be left out of the combination. It is still a fragment of the bundle and is verified and admitted as one (chapter 5).
+
+**4.8.3** `when` MUST NOT appear in a per-container section. A fragment of class `runtime` MUST NOT carry `when`: the runtime document governs the runtime stage (4.7) in every state.
+
+**4.8.4** The combined document MUST NOT carry `when`.
+
+**4.8.5** The state of an init container that runs to completion is `init`. Every other container, including an init container that keeps running beside the others and an ephemeral container, is `starting` from its start and `running` from the end of starting. A container's state MUST NOT return from `running` to `starting`. A restarted container is a new container and starts again in `starting`; a verifier SHOULD report each restart with the number of restarts of that container.
+
+**4.8.6** The start of a container MUST be the start time, as the kernel records it, of the container's first process.
+
+**4.8.7** Starting MUST end at the earliest of:
+1. the container's first process, or a process whose parent is the container's first process, completes a program replacement to an executable whose path matches `until.exec` (2.2);
+2. the container receives its first inbound packet to a port of `until.serve`;
+3. `until.capSeconds` seconds after the start of the container.
+
+**4.8.8** The `until` that applies to a container MUST be taken from the document combined from the fragments of its bundle that carry no `when`, from the container's section where that document is grouped (4.4). A container without an `until` is `running` from its start. An `until` MUST carry `capSeconds`, a whole number greater than zero; an `until` without it MUST be refused.
+
+**4.8.9** The state MUST be decided on the node, from what the verifier observes of the container itself. It MUST NOT depend on information that has to be fetched at the time of the observation, such as the readiness the kubelet reports. Times MUST be measured on a clock that does not jump, such as the kernel's boot-time clock, not on wall-clock time.
+
+**4.8.10** The state MUST be a function of the start of the container, the observations of 4.8.7 with their times, `until` and the current time, and of nothing else. A learner and a verifier MUST decide the state by the same function, so that an observation is learned in the state it is later judged in. Replaying the same input MUST give the same states.
+
+**4.8.11** The state MUST be kept per container instance, identified by the runtime's container identifier, never by namespace, pod or container name.
+
+**4.8.12** A verifier that starts while a container already runs MUST decide its state from what the kernel shows: the start time of the first process (4.8.6), the current executable of the first process and of its children for 4.8.7 item 1, and a listening socket on a port of `until.serve` in the container's network namespace for 4.8.7 item 2. When none of these shows that starting has ended and the cap has not passed, the container MUST be treated as `running`, and the verifier SHOULD count it.
+
+**4.8.13** An alert raised for an observation of a container MUST carry the state the container was in when the observation was judged.
+
+**4.8.14** A learner SHOULD record the observations a container makes while `starting` in a learned document of their own, with the label `sbob/lifecycle-state` set to `starting`, apart from the container's learned document, which holds the observations made while `running`. Where no `until` governs the container, the learner SHOULD end starting at a cap of its own, and SHOULD record what a producer needs to choose `until`: the path of every program the first process and its children replaced themselves with, with its time after the start; the time of the first inbound packet to each port; and, where it is known, the time at which the kubelet reported the container ready.
+
+**4.8.15** A producer SHOULD write a starting fragment as the residual (4.6) of the learned starting document against the learned document of the container, with `when: [{scope: container, state: starting}]`.
+
+```yaml example:lifecycle
+fragments:
+- metadata: {labels: {sbob/fragment-class: base}}
+  spec:
+    execs: [{path: /usr/sbin/nginx, args: [nginx, -g, daemon off;]}]
+    until: {exec: /usr/sbin/nginx, serve: [{protocol: TCP, port: 8080}], capSeconds: 60}
+- metadata: {labels: {sbob/fragment-class: overlay}}
+  spec:
+    when: [{scope: container, state: starting}]
+    execs: [{path: /docker-entrypoint.sh}, {path: /usr/bin/envsubst}]
+governs:
+  starting: [/usr/sbin/nginx, /docker-entrypoint.sh, /usr/bin/envsubst]
+  running: [/usr/sbin/nginx]
+```
+
 ## Conformance
 
-A composer conforms to this chapter when it reproduces the examples marked `example:` in this chapter, meets the laws 4.3.15 to 4.3.17 on any input, and agrees with the reference composer on the conformance vectors for combining, section resolution and projection.
+A composer conforms to this chapter when it reproduces the examples marked `example:` in this chapter, meets the laws 4.3.15 to 4.3.17 on any input, and agrees with the reference composer on the conformance vectors for combining, section resolution, projection and the lifecycle state (4.8.10).
 
 ## Open points
 
@@ -264,6 +341,9 @@ A composer conforms to this chapter when it reproduces the examples marked `exam
 - The residual covers execs, opens, syscalls and capabilities. Network sections and endpoints are not part of it in this version.
 - The runtime stage (4.7) is defined for runtimes that start a container's program by a program replacement in a process they started. A runtime that starts it in another way is not covered in this version.
 - The tie-breaking rule of the reference composer (4.2.2) depends on the exact JSON encoding of a fragment. A second implementation that wants identical results under conflicting same-class fragments needs that encoding; it is not specified here.
+- The lifecycle condition (4.8) defines the scope `container` only. Host states (a host that boots, a host in maintenance) are left to a later version; a condition with the scope `host` does not hold in this version.
+- The readiness the kubelet reports is not a source of the state (4.8.9): it needs the API server, and many containers report ready within a second of their start, before their start-up work is done. A learner may record it to help choose `until`.
+- The first inbound packet (4.8.7 item 2) is observed per network namespace. In a pod whose containers share one, the packet ends starting for the container whose process receives it.
 
 ## Changes from v0.0.4
 

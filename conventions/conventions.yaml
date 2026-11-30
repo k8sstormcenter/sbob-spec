@@ -73,6 +73,8 @@ labels:
   - key: sbob/bundle
     legacy: signature.kubescape.io/bundle
     meaning: bundle a signed fragment belongs to
+  - key: sbob/lifecycle-state
+    meaning: lifecycle state of the observations in a learned document (4.8.14)
   - key: sbob/fragment-class
     legacy: signature.kubescape.io/fragment-class
     values: [base, admission, overlay, runtime]

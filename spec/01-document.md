@@ -92,6 +92,8 @@ The behaviour sections sit directly under `spec`. A document with any per-contai
 | `containers` | list of sections | per-container sections for regular containers, 1.5 |
 | `initContainers` | list of sections | per-container sections for init containers, 1.5 |
 | `ephemeralContainers` | list of sections | per-container sections for ephemeral containers, 1.5 |
+| `when` | list of conditions | the states of its container in which a fragment applies, 4.8 |
+| `until` | object | the end of starting of the subject's container, 4.8 |
 
 **1.3.1** Every section is optional. A producer SHOULD omit a section it has nothing to say about, and SHOULD write an empty list only when it means that nothing of that kind is intended (0.4).
 
@@ -242,7 +244,7 @@ spec:
 
 ## 1.5 Grouped documents
 
-A grouped document describes several containers of one workload. Each per-container section has a name and the same sections as `spec`, except `architectures`, `matchLabels`, `matchExpressions` and the per-container lists.
+A grouped document describes several containers of one workload. Each per-container section has a name and the same sections as `spec`, except `architectures`, `matchLabels`, `matchExpressions`, `when` and the per-container lists.
 
 <!-- fields: Container -->
 
@@ -262,6 +264,7 @@ A grouped document describes several containers of one workload. Each per-contai
 | `rulePolicies` | map of rule name to policy | as in 1.3 |
 | `identifiedCallStacks` | list of objects | as in 1.3 |
 | `subtract` | object | as in 1.6, for this container only |
+| `until` | object | as in 1.3, for this container only |
 
 **1.5.1** A document is grouped when at least one of `containers`, `initContainers` and `ephemeralContainers` is non-empty.
 
