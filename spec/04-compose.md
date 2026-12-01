@@ -307,7 +307,7 @@ States of the scope `container`:
 
 **4.8.11** The state MUST be kept per container instance, identified by the runtime's container identifier, never by namespace, pod or container name.
 
-**4.8.12** A verifier that starts while a container already runs MUST decide its state from what the kernel shows: the start time of the first process (4.8.6), the current executable of the first process and of its children for 4.8.7 item 1, and a listening socket on a port of `until.serve` in the container's network namespace for 4.8.7 item 2. When none of these shows that starting has ended and the cap has not passed, the container MUST be treated as `running`, and the verifier SHOULD count it.
+**4.8.12** A verifier that starts while a container already runs MUST decide its state from what the kernel shows: the start time of the first process (4.8.6), the current executable of the first process and of its children for 4.8.7 item 1, and a listening socket on a port of `until.serve` in the container's network namespace for 4.8.7 item 2. These facts are the observations of 4.8.10 for the time of the restart. Where the verifier cannot read one of them that `until` names, the container MUST be treated as `running`, and the verifier SHOULD count it.
 
 **4.8.13** An alert raised for an observation of a container MUST carry the state the container was in when the observation was judged.
 
