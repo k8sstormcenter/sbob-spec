@@ -317,17 +317,18 @@ States of the scope `container`:
 
 ```yaml example:lifecycle
 fragments:
-- metadata: {labels: {sbob/fragment-class: base}}
+- class: base
   spec:
     execs: [{path: /usr/sbin/nginx, args: [nginx, -g, daemon off;]}]
     until: {exec: /usr/sbin/nginx, serve: [{protocol: TCP, port: 8080}], capSeconds: 60}
-- metadata: {labels: {sbob/fragment-class: overlay}}
+- class: overlay
   spec:
     when: [{scope: container, state: starting}]
     execs: [{path: /docker-entrypoint.sh}, {path: /usr/bin/envsubst}]
 governs:
   starting: [/usr/sbin/nginx, /docker-entrypoint.sh, /usr/bin/envsubst]
   running: [/usr/sbin/nginx]
+until: {exec: /usr/sbin/nginx, serve: [{protocol: TCP, port: 8080}], capSeconds: 60}
 ```
 
 ## Conformance
