@@ -286,7 +286,7 @@ States of the scope `container`:
 2. the container receives its first inbound packet to a port of `until.serve`;
 3. `until.capSeconds` seconds after the start of the container.
 
-**4.8.8** The `until` that applies to a container MUST be taken from the document combined from the fragments of its bundle that carry no `when`, from the container's section where that document is grouped (4.4). A container without an `until` is `running` from its start. An `until` MUST carry `capSeconds`, a whole number greater than zero; an `until` without it MUST be refused.
+**4.8.8** The `until` that applies to a container MUST be taken from the document combined from the fragments of its bundle that carry no `when`, from the container's section where that document is grouped (4.4). A container without an `until` is `running` from its start. An `until` MUST carry `capSeconds`, a whole number greater than zero; an `until` without it MUST be refused. A fragment that carries `when` MUST NOT carry `until`, at the top level or in a section; such a fragment MUST be refused.
 
 **4.8.9** The state MUST be decided on the node, from what the verifier observes of the container itself. It MUST NOT depend on information that has to be fetched at the time of the observation, such as the readiness the kubelet reports. Times MUST be measured on a clock that does not jump, such as the kernel's boot-time clock, not on wall-clock time.
 
