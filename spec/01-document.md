@@ -99,6 +99,25 @@ The behaviour sections sit directly under `spec`. A document with any per-contai
 
 **1.3.2** `capabilities` and `syscalls` entries are names compared byte for byte (2.8.1).
 
+#### Lifecycle condition
+
+A condition of `when` and the object `until` (4.8):
+
+<!-- fields: LifecycleCondition -->
+
+| field | type | description |
+|---|---|---|
+| `scope` | string | what the state belongs to: `container` |
+| `state` | string | the state in which the fragment applies |
+
+<!-- fields: LifecycleUntil -->
+
+| field | type | description |
+|---|---|---|
+| `exec` | string | path of the program whose start ends starting, 4.8.7 |
+| `serve` | list of ports | ports (1.4) whose first inbound packet ends starting, 4.8.7 |
+| `capSeconds` | integer | seconds after the start of the container at which starting ends at the latest, 4.8.7 |
+
 ## 1.4 Entries
 
 #### Exec entries

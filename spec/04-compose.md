@@ -259,20 +259,7 @@ A container runtime sets up a container in processes it starts for that purpose.
 
 A container does other things while it starts than once it serves: an entrypoint script runs tools, reads and writes configuration and fetches data, then replaces itself by the program it starts. A fragment can be limited to one state of its container, so that what only the start needs is admitted only while the container starts. This section defines the states of a container, how they are decided, and how the state selects the fragments that are combined.
 
-<!-- fields: LifecycleCondition -->
-
-| field | type | description |
-|---|---|---|
-| `scope` | string | what the state belongs to: `container` |
-| `state` | string | the state in which the fragment applies |
-
-<!-- fields: LifecycleUntil -->
-
-| field | type | description |
-|---|---|---|
-| `exec` | string | path of the program whose start ends starting, 4.8.7 |
-| `serve` | list of ports | ports (1.4) whose first inbound packet ends starting, 4.8.7 |
-| `capSeconds` | integer | seconds after the start of the container at which starting ends at the latest, 4.8.7 |
+The fields `when` and `until` are defined in 1.3.
 
 States of the scope `container`:
 
