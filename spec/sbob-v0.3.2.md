@@ -2009,7 +2009,7 @@ States of the scope `container`:
 
 **4.8.2** The document that governs a container MUST be combined by 4.2 and 4.3 from the fragments of its bundle that apply to it in its current state. A fragment that does not apply MUST be left out of the combination. It is still a fragment of the bundle and is verified and admitted as one (chapter 5).
 
-**4.8.3** `when` MUST NOT appear in a per-container section. A fragment of class `runtime` MUST NOT carry `when`: the runtime document governs the runtime stage (4.7) in every state.
+**4.8.3** `when` MUST NOT appear in a per-container section. A fragment of class `runtime` MUST NOT carry `when`: the runtime document governs the runtime stage (4.7) in every state. A document of the subject `host`, its kernel fragment included, MUST NOT carry `when`: no state of the scope `container` applies to a host, and a host's kernel is observed only from the moment the sensor runs, so its start cannot be told apart.
 
 **4.8.4** The combined document MUST NOT carry `when`.
 
