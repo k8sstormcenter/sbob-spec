@@ -69,7 +69,7 @@ labels:
     legacy: kubescape.io/host-fragment-base
     meaning: reference to the base fragment of a host document
   - key: sbob/host-fingerprint
-    meaning: first 32 hex digits of the SHA-256 of a learned host fragment's canonical fingerprint parts; absent on the custom fragment
+    meaning: first 32 hex digits of the SHA-256 of the sbob/host-fingerprint-parts value of the same document; on a learned host fragment (absent on the custom fragment) and on a learned container document
   - key: sbob/bundle
     legacy: signature.kubescape.io/bundle
     meaning: bundle a signed fragment belongs to
@@ -131,7 +131,7 @@ annotations:
     legacy: sbob.io/spec-version
     meaning: specification version the document conforms to
   - key: sbob/host-fingerprint-parts
-    meaning: compact JSON of the fields a learned host fragment was produced on (kernel - kernelRelease, kernelBuild, arch; packages - osID, osVersion, packageDB, arch; runtime - runtime, runtimeVersion, cni, cniVersion, arch)
+    meaning: compact JSON with sorted keys of the fields a learned document was produced on, unknown fields left out (host fragment kernel - kernelRelease, kernelBuild, arch; packages - osID, osVersion, packageDB, arch; runtime - runtime, runtimeVersion, cni, cniVersion, arch; learned container document - kernelRelease, kernelBuild, osImage, arch, runtime, runtimeVersion, kubeletVersion, cgroupVersion)
   - key: sbob/status
     legacy: kubescape.io/status
     values_ref: status_values
