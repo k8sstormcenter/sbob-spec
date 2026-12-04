@@ -340,6 +340,16 @@
             "type": "string",
             "default": ""
           }
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LifecycleUntil"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "description": "A per-container section of a grouped document (1.5).",
@@ -617,6 +627,33 @@
             "type": "string",
             "default": ""
           }
+        },
+        "when": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "default": {},
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LifecycleCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LifecycleUntil"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "description": "The behaviour sections of a document (chapter 1, 1.3). Shared by RuntimeProfile and the legacy ContainerProfile."
@@ -1452,6 +1489,62 @@
       "description": "Time is a wrapper around time.Time which supports correct marshaling to YAML and JSON.  Wrappers are provided for many of the factory methods that the time package offers.",
       "type": "string",
       "format": "date-time"
+    },
+    "LifecycleCondition": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": ""
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": ""
+        }
+      },
+      "description": "A condition of a fragment's when (4.8)."
+    },
+    "LifecycleUntil": {
+      "type": "object",
+      "properties": {
+        "exec": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "serve": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "default": {},
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NetworkPort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "capSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        }
+      },
+      "description": "The end of starting of a container (4.8)."
     }
   }
 }
