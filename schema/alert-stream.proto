@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package nodeagent.direct.v1;
 
-option go_package = "github.com/k8sstormcenter/nodeagent-direct-api/nodeagent/direct/v1;directv1";
+option go_package = "github.com/k8sstormcenter/bob-daemon-direct-api/nodeagent/direct/v1;directv1";
 
 service AlertStream {
   rpc Subscribe(SubscribeRequest) returns (stream AlertBatch);
