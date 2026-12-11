@@ -541,11 +541,11 @@ A learned document carries its learning state in two annotations.
 
 ## 1.8 The legacy form
 
-The legacy form of a document has `kind` `ContainerProfile` and `apiVersion` `spdx.softwarecomposition.kubescape.io/<version>`, has no `subject` field, and marks a host document with the legacy label `kubescape.io/sbom-type: node`.
+The legacy form of a document has `kind` `ContainerProfile` and `apiVersion` `spdx.softwarecomposition.kubescape.io/<version>`, has no `subject` field, and marks a host document with the label `sbob/subject-type: node`; documents written before carry the legacy label `kubescape.io/sbom-type: node` instead.
 
-**1.8.1** To read a legacy document, a consumer MUST replace the kind by `RuntimeProfile` and the group by `profiles.sbob`, keep the version, and set `subject` to `host` when the label `kubescape.io/sbom-type` has the value `node` or the label `sbob/subject-type` has the value `node` or `host`, and to `container` otherwise.
+**1.8.1** To read a legacy document, a consumer MUST replace the kind by `RuntimeProfile` and the group by `profiles.sbob`, keep the version, and set `subject` from the label `sbob/subject-type` when it is present, `host` for the value `node` or `host` and `container` for any other value; when it is absent, `host` when the legacy label `kubescape.io/sbom-type` has the value `node`, and `container` otherwise.
 
-**1.8.2** To write the legacy form, a producer MUST replace the kind by `ContainerProfile` and the group by `spdx.softwarecomposition.kubescape.io`, keep the version, drop `subject`, and for `subject: host` add the label `kubescape.io/sbom-type: node` when it is not already present.
+**1.8.2** To write the legacy form, a producer MUST replace the kind by `ContainerProfile` and the group by `spdx.softwarecomposition.kubescape.io`, keep the version, drop `subject`, and, when the labels do not already give the document's subject by 1.8.1, set the label `sbob/subject-type` to `node` for `subject: host` and to `container` for `subject: container` and remove the label `kubescape.io/sbom-type`. A producer MUST NOT write the label `kubescape.io/sbom-type`.
 
 **1.8.3** Reading a legacy document and writing it back in the legacy form MUST give the original document: every field, every unknown field, every absent, explicitly empty and explicitly null value is kept.
 
