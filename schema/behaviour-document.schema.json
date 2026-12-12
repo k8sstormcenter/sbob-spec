@@ -1,26 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sbob/schema/behaviour-document",
-  "title": "Behaviour document: RuntimeProfile, and the legacy ContainerProfile form",
-  "description": "A RuntimeProfile (apiVersion profiles.sbob/<version>, kind RuntimeProfile, with a subject) or its legacy form (apiVersion spdx.softwarecomposition.kubescape.io/<version>, kind ContainerProfile, without a subject). Both forms share the spec shapes; chapter 1 of the specification defines them.",
+  "title": "Behaviour document: RuntimeProfile",
+  "description": "A RuntimeProfile: apiVersion profiles.sbob/<version>, kind RuntimeProfile, with a subject. Chapter 1 of the specification defines it.",
   "type": "object",
   "required": [
     "apiVersion",
     "kind",
+    "subject",
     "metadata"
   ],
   "properties": {
     "apiVersion": {
       "type": "string",
-      "description": "profiles.sbob/<version>; legacy: spdx.softwarecomposition.kubescape.io/<version>"
+      "pattern": "^profiles\\.sbob/.+$",
+      "description": "profiles.sbob/<version>"
     },
     "kind": {
       "type": "string",
-      "enum": [
-        "RuntimeProfile",
-        "ContainerProfile"
-      ],
-      "description": "ContainerProfile is the legacy kind (1.8)"
+      "const": "RuntimeProfile"
     },
     "metadata": {
       "$ref": "#/$defs/k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta",
@@ -40,65 +38,17 @@
         "container",
         "host"
       ],
-      "description": "what the document describes (1.1.3); absent in the legacy form"
+      "description": "what the document describes (1.1.3)"
     },
     "spec": {
       "default": {},
-      "$ref": "#/$defs/ContainerProfileSpec"
+      "$ref": "#/$defs/RuntimeProfileSpec"
     },
     "status": {
       "default": {},
-      "$ref": "#/$defs/ContainerProfileStatus"
+      "$ref": "#/$defs/RuntimeProfileStatus"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "RuntimeProfile"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "required": [
-          "subject"
-        ],
-        "properties": {
-          "apiVersion": {
-            "pattern": "^profiles\\.sbob/.+$"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ContainerProfile"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "not": {
-          "required": [
-            "subject"
-          ]
-        },
-        "properties": {
-          "apiVersion": {
-            "pattern": "^spdx\\.softwarecomposition\\.kubescape\\.io/.+$"
-          }
-        }
-      }
-    }
-  ],
   "$defs": {
     "Arg": {
       "description": "Arg defines the specific syscall in seccomp.",
@@ -163,7 +113,7 @@
         }
       }
     },
-    "ContainerProfileContainer": {
+    "RuntimeProfileContainer": {
       "type": "object",
       "properties": {
         "capabilities": {
@@ -324,7 +274,7 @@
         "subtract": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ContainerProfileSubtract"
+              "$ref": "#/$defs/RuntimeProfileSubtract"
             },
             {
               "type": "null"
@@ -347,7 +297,7 @@
         "name"
       ]
     },
-    "ContainerProfileSpec": {
+    "RuntimeProfileSpec": {
       "type": "object",
       "properties": {
         "architectures": {
@@ -379,7 +329,7 @@
             "default": {},
             "anyOf": [
               {
-                "$ref": "#/$defs/ContainerProfileContainer"
+                "$ref": "#/$defs/RuntimeProfileContainer"
               },
               {
                 "type": "null"
@@ -434,7 +384,7 @@
             "default": {},
             "anyOf": [
               {
-                "$ref": "#/$defs/ContainerProfileContainer"
+                "$ref": "#/$defs/RuntimeProfileContainer"
               },
               {
                 "type": "null"
@@ -519,7 +469,7 @@
             "default": {},
             "anyOf": [
               {
-                "$ref": "#/$defs/ContainerProfileContainer"
+                "$ref": "#/$defs/RuntimeProfileContainer"
               },
               {
                 "type": "null"
@@ -601,7 +551,7 @@
         "subtract": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ContainerProfileSubtract"
+              "$ref": "#/$defs/RuntimeProfileSubtract"
             },
             {
               "type": "null"
@@ -619,12 +569,12 @@
           }
         }
       },
-      "description": "The behaviour sections of a document (chapter 1, 1.3). Shared by RuntimeProfile and the legacy ContainerProfile."
+      "description": "The behaviour sections of a document (chapter 1, 1.3). "
     },
-    "ContainerProfileStatus": {
+    "RuntimeProfileStatus": {
       "type": "object"
     },
-    "ContainerProfileSubtract": {
+    "RuntimeProfileSubtract": {
       "type": "object",
       "properties": {
         "capabilities": {

@@ -10,7 +10,7 @@ Clause numbers have the form `6.<section>.<n>`.
 
 ## 6.1 Rule model
 
-A rule set is an object of kind `Rules` in the group `rules.sbob` (legacy: kind `Rules`, `apiVersion` `kubescape.io/v1`). Each rule carries an engine identifier (`id`, of the form `R` and four digits), a display `name`, an `enabled` flag, a `severity`, `tags`, and `expressions`: a list of rule expressions, each an event type with a CEL expression, a `uniqueId` expression and a `message` expression.
+A rule set is an object of kind `Rules`, `apiVersion` `rules.sbob/v1`. Each rule carries an engine identifier (`id`, of the form `R` and four digits), a display `name`, an `enabled` flag, a `severity`, `tags`, and `expressions`: a list of rule expressions, each an event type with a CEL expression, a `uniqueId` expression and a `message` expression.
 
 **6.1.1** The reference form of a rule MUST be its CEL expressions. A rule fires on an event when the event's type equals the event type of one of its rule expressions and that expression evaluates to true for the event.
 
@@ -225,7 +225,7 @@ A deny-all projection is the projection of an empty document: it admits nothing.
 
 ## 6.9 Bindings
 
-A binding is an object of kind `RuntimeRuleAlertBinding` in the group `rules.sbob` (legacy: `apiVersion` `kubescape.io/v1`). It carries a `namespaceSelector` and a list `rules` of entries, each naming a rule by its display name in `ruleName`.
+A binding is an object of kind `RuntimeRuleAlertBinding`, `apiVersion` `rules.sbob/v1`. It carries a `namespaceSelector` and a list `rules` of entries, each naming a rule by its display name in `ruleName`.
 
 **6.9.1** A binding MUST name rules by the display `name` of the rule object.
 

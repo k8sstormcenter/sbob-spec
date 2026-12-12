@@ -4,7 +4,7 @@ Status: normative.
 
 ## Scope
 
-This chapter defines the behaviour document `RuntimeProfile`: its envelope, its subject, its sections, the per-container sections of a grouped document, the subtract section, rule policies, status and completion, the labels and annotations it carries, the legacy `ContainerProfile` form and the lossless mapping between the two, and the identity of a document: the name of a learned document and the workload identifier.
+This chapter defines the behaviour document `RuntimeProfile`: its envelope, its subject, its sections, the per-container sections of a grouped document, the subtract section, rule policies, status and completion, the labels and annotations it carries, the subject label, and the identity of a document: the name of a learned document and the workload identifier.
 
 Clause numbers have the form `1.<section>.<n>`. Field tables list every field of each object; a field not listed is an unknown field (1.9). The registry of keys and values is `conventions/conventions.yaml` in this repository.
 
@@ -42,9 +42,9 @@ A document is one JSON or YAML object.
 | `labels` | map of string to string | keys from the registry `labels` list, or any other key |
 | `annotations` | map of string to string | keys from the registry `annotations` list, or any other key |
 
-**1.2.1** Every label and annotation key this specification gives a meaning to MUST be taken from the registry. A producer MUST write the current key (prefix `sbob/`). A consumer SHOULD also accept the legacy key the registry pairs with it and MUST give both the same meaning.
+**1.2.1** Every label and annotation key this specification gives a meaning to MUST be taken from the registry, and every such key has the prefix `sbob/`. A producer MUST write the registry key and a consumer MUST read the registry key only; a key under another prefix has no meaning under this specification.
 
-**1.2.2** A key the registry lists under `retired` MUST NOT be given a meaning.
+**1.2.2** A registry key MUST be written in the place the registry lists it in: a key of the `labels` list as a label, a key of the `annotations` list as an annotation. A consumer MUST NOT read it from the other place.
 
 **1.2.3** A document is authored when it carries the annotation `sbob/managed-by` with the exact value `User`. A label of that key, or another spelling or case of the value, MUST NOT make a document authored.
 
@@ -54,16 +54,17 @@ A document is one JSON or YAML object.
 
 The keys that the chapters of this specification use are:
 
-| key | kind | legacy key | meaning |
-|---|---|---|---|
-| `sbob/user-defined-profile` | label on a Pod or Node | `kubescape.io/user-defined-profile` | binding value, see 1.11 |
-| `sbob/managed-by` | annotation | `kubescape.io/managed-by` | 1.2.3 |
-| `sbob/status` | annotation | `kubescape.io/status` | learning status, 1.7 |
-| `sbob/completion` | annotation | `kubescape.io/completion` | completion, 1.7 |
-| `sbob/profile-role` | label | `kubescape.io/profile-role` | `shadow` or `suggestion` |
-| `sbob/spec-version` | annotation | `sbob.io/spec-version` | 1.2.5 |
-| `sbob/subject-type` | label | `kubescape.io/sbom-type` | legacy identity of a host document, 1.8 |
-| `sbob/instance-template-hash` | label | `kubescape.io/instance-template-hash` | workload template hash of a learned document |
+| key | kind | meaning |
+|---|---|---|
+| `sbob/user-defined-profile` | label on a Pod or Node | binding value, see 1.11 |
+| `sbob/managed-by` | annotation | 1.2.3 |
+| `sbob/status` | annotation | learning status, 1.7 |
+| `sbob/completion` | annotation | completion, 1.7 |
+| `sbob/profile-role` | label | `shadow` or `suggestion` |
+| `sbob/spec-version` | annotation | 1.2.5 |
+| `sbob/subject-type` | label | `container` or `host`, equal to the `subject` field, 1.8 |
+| `sbob/instance-template-hash` | label | workload template hash of a learned document |
+| `sbob/workload-api-group`, `sbob/workload-api-version`, `sbob/workload-namespace`, `sbob/workload-kind`, `sbob/workload-name`, `sbob/workload-container-name` | label | identity of a learned document, 1.12 |
 
 ## 1.3 Sections
 
@@ -324,58 +325,29 @@ A learned document carries its learning state in two annotations.
 
 **1.7.1** A producer MUST write only the values listed above in these annotations.
 
-## 1.8 The legacy form
+## 1.8 The subject label
 
-The legacy form of a document has `kind` `ContainerProfile` and `apiVersion` `spdx.softwarecomposition.kubescape.io/<version>`, has no `subject` field, and marks a host document with the label `sbob/subject-type: node`; documents written before carry the legacy label `kubescape.io/sbom-type: node` instead.
+The `subject` field says whether a document describes a container or a host. The label `sbob/subject-type` repeats it so that a document can be selected by it.
 
-**1.8.1** To read a legacy document, a consumer MUST replace the kind by `RuntimeProfile` and the group by `profiles.sbob`, keep the version, and set `subject` from the label `sbob/subject-type` when it is present, `host` for the value `node` or `host` and `container` for any other value; when it is absent, `host` when the legacy label `kubescape.io/sbom-type` has the value `node`, and `container` otherwise.
+**1.8.1** A producer MUST write the label `sbob/subject-type` on every document, with the value of the `subject` field: `container` or `host`.
 
-**1.8.2** To write the legacy form, a producer MUST replace the kind by `ContainerProfile` and the group by `spdx.softwarecomposition.kubescape.io`, keep the version, drop `subject`, and, when the labels do not already give the document's subject by 1.8.1, set the label `sbob/subject-type` to `node` for `subject: host` and to `container` for `subject: container` and remove the label `kubescape.io/sbom-type`. A producer MUST NOT write the label `kubescape.io/sbom-type`.
+**1.8.2** A consumer MUST treat a document whose label `sbob/subject-type` differs from its `subject` field as invalid.
 
-**1.8.3** Reading a legacy document and writing it back in the legacy form MUST give the original document: every field, every unknown field, every absent, explicitly empty and explicitly null value is kept.
+**1.8.3** A consumer MUST refuse a document of another kind than `RuntimeProfile` or of another group than `profiles.sbob`.
 
-**1.8.4** A converter MUST refuse a document of another kind or another group.
-
-```yaml example:legacy
-legacy:
-  apiVersion: spdx.softwarecomposition.kubescape.io/v1beta1
-  kind: ContainerProfile
-  metadata:
-    name: node-a
-    labels: {kubescape.io/sbom-type: node}
-  spec:
-    syscalls: [read, openat]
-    capabilities: []
+```yaml example:subject
+apiVersion: profiles.sbob/v1beta1
+kind: RuntimeProfile
 subject: host
-current:
-  apiVersion: profiles.sbob/v1beta1
-  kind: RuntimeProfile
-  subject: host
-  metadata:
-    name: node-a
-    labels: {kubescape.io/sbom-type: node}
-  spec:
-    syscalls: [read, openat]
-    capabilities: []
-```
-
-```yaml example:legacy
-legacy:
-  apiVersion: spdx.softwarecomposition.kubescape.io/v1beta1
-  kind: ContainerProfile
-  metadata: {name: web}
-  spec:
-    execs: [{path: /bin/sh, args: null}]
-    futureField: {kept: true}
-subject: container
-current:
-  apiVersion: profiles.sbob/v1beta1
-  kind: RuntimeProfile
-  subject: container
-  metadata: {name: web}
-  spec:
-    execs: [{path: /bin/sh, args: null}]
-    futureField: {kept: true}
+metadata:
+  name: node-a
+  labels:
+    sbob/subject-type: host
+    sbob/workload-kind: Node
+    sbob/workload-name: node-a
+spec:
+  syscalls: [read, openat]
+  capabilities: []
 ```
 
 ## 1.9 Encoding
@@ -451,7 +423,7 @@ slugWithoutContainer: deployment-web-5c689d88bb
 
 ### The workload identifier
 
-The workload identifier is a legacy string form of a workload. The registry annotation `sbob/wlid` carries it; the identity fields above replace it.
+The workload identifier is a string form of a workload. The registry annotation `sbob/wlid` carries it.
 
 **1.12.7** The workload identifier MUST be built as `wlid://cluster-<cluster>/namespace-<namespace>`, followed, when the kind is non-empty, by `/` and the kind lower-cased with every `-` removed, followed, when the name is also non-empty, by `-` and the name.
 
@@ -486,7 +458,7 @@ A learner observes a running container and writes a learned document for it. The
 
 A document producer conforms to this chapter when every document it writes passes the validation of 1.1, 1.4.1, 1.4.4, 1.4.11 and 1.5.2 and of 2.10, uses only registry keys for meanings this specification defines, and computes names and identifiers as 1.10 and 1.12 state.
 
-A consumer conforms when it reads both forms of 1.8, keeps unknown, absent, empty and null fields (1.9), and reproduces the examples marked `example:` in this chapter.
+A consumer conforms when it reads registry keys only (1.2.1, 1.2.2), checks the subject label (1.8), keeps unknown, absent, empty and null fields (1.9), and reproduces the examples marked `example:` in this chapter.
 
 ## Open points
 
@@ -501,12 +473,12 @@ A consumer conforms when it reads both forms of 1.8, keeps unknown, absent, empt
 
 ## Changes from v0.0.4
 
-- One kind, `RuntimeProfile`, with a `subject` field (`container`, `host`) replaces `ContainerProfile`. The API group is `profiles.sbob`. The legacy form stays readable (1.8).
-- Labels and annotations use the prefix `sbob/`. `kubescape.io/managed-by` became `sbob/managed-by`, read from the annotation only with the exact value `User` (1.2.3); `sbob.io/spec-version` became `sbob/spec-version`.
+- One kind, `RuntimeProfile`, with a `subject` field (`container`, `host`) replaces `ContainerProfile`. The API group is `profiles.sbob`. Version 0.4.0 removed the earlier form and its mapping; a consumer reads `RuntimeProfile` in `profiles.sbob` only (1.8.3).
+- Labels and annotations use the prefix `sbob/` only (1.2.1). `sbob/managed-by` is read from the annotation only with the exact value `User` (1.2.3). Each registry key has one place, label or annotation (1.2.2); the workload identity keys and `sbob/learning-period` are labels.
 - §4.2 said there is no per-container list. Grouped documents with `containers`, `initContainers` and `ephemeralContainers` are part of the document (1.5).
 - §2 and §4.1 required `metadata.namespace` and `spec.imageID`. Only `metadata.name`, `kind` and `subject` are required (1.1).
 - §4.6 required `flags`; it is optional (1.4.2).
 - §4.7 required `ports[]`; it is optional and an absent list places no port constraint (2.7.2).
 - §4.4 described `headers` as a map of header name to value pattern; it is a map of header name to a list of values (1.4.7).
-- The subtract section (1.6), status and completion (1.7), the legacy mapping (1.8), the encoding rules (1.9), document names (1.10), binding (1.11), identity (1.12) and learned documents (1.13) are new.
+- The subtract section (1.6), status and completion (1.7), the subject label (1.8), the encoding rules (1.9), document names (1.10), binding (1.11), identity (1.12) and learned documents (1.13) are new.
 - The fields `syscalls`, `imageTag`, `seccompProfile`, `identifiedCallStacks`, `envs`, `argsRequired`, `internal`, `serviceRefNamespace`, `serviceRefName`, `serviceSelector` and `entity` were not described in v0.0.4.
