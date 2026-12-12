@@ -72,7 +72,7 @@ An implementation claims conformance for one or more classes. Each class names t
 
 ## 0.6 Versions
 
-**0.6.1** This specification is versioned with semantic versions. The version of this text is `0.3.2`. The registry carries its own `spec_version`: the version of the text in which its keys and values last changed, `0.3.2`.
+**0.6.1** This specification is versioned with semantic versions. The version of this text is `0.4.0`. The registry carries its own `spec_version`: the version of the text in which its keys and values last changed, `0.4.0`.
 
 **0.6.2** A document SHOULD carry the version it conforms to in the annotation `sbob/spec-version` (1.2.5), and MAY carry the grammar version it was authored against in the label `sbob/matcher-version`.
 
@@ -85,7 +85,7 @@ An implementation claims conformance for one or more classes. Each class names t
 | chapter | content |
 |---|---|
 | 0 | this introduction, terms, NULL and NONE, conformance classes, versions |
-| 1 | the document, its legacy form and its identity |
+| 1 | the document, its subject label and its identity |
 | 2 | the pattern grammar and matching |
 | 3 | collapse of learned documents |
 | 4 | composition of fragments and projection |

@@ -49,7 +49,7 @@ A signed fragment is a document (chapter 1) that carries its trust data in label
 | `sbob/timestamp` | annotation | the signing time |
 | `sbob/rekor-bundle` | annotation | the transparency log bundle of the signature |
 
-**5.2.1** A producer of signed fragments MUST write the keys of the table above under their current names, and a verifier SHOULD also read the legacy keys the registry pairs with them.
+**5.2.1** A producer of signed fragments MUST write the keys of the table above, and a verifier MUST read those keys only.
 
 **5.2.2** The version of a fragment MUST only grow: a later fragment of the same bundle, class and name carries a higher version.
 
