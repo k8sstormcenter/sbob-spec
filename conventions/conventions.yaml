@@ -50,9 +50,12 @@ labels:
     meaning: first 32 hex digits of the SHA-256 of the sbob/host-fingerprint-parts value of the same document; on a learned host fragment (absent on the custom fragment) and on a learned container document
   - key: sbob/bundle
     meaning: bundle a signed fragment belongs to
+  - key: sbob/fragment-type
+    values: [kernel, runtime, container, other]
+    meaning: type of a fragment
   - key: sbob/fragment-class
-    values: [base, admission, overlay, runtime]
-    meaning: class of a signed fragment
+    values: [base, admission, overlay]
+    meaning: class of a fragment within its fragment type
   - key: sbob/version
     meaning: monotonic version of a signed fragment
   - key: sbob/generator

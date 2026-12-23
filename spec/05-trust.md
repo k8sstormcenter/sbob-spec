@@ -35,6 +35,7 @@ A signed fragment is a document (chapter 1) that carries its trust data in label
 | key | kind | meaning |
 |---|---|---|
 | `sbob/bundle` | label | the bundle the fragment belongs to |
+| `sbob/fragment-type` | label | the fragment type |
 | `sbob/fragment-class` | label | the fragment class |
 | `sbob/version` | label | the monotonic version of the fragment |
 | `sbob/generator` | label | the tool that produced the document |

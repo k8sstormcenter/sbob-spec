@@ -10,22 +10,28 @@ Clause numbers have the form `4.<section>.<n>`.
 
 ## 4.1 Fragments
 
-A fragment is a document (chapter 1). Its class is the value of the label `sbob/fragment-class`; its bundle is the value of the label `sbob/bundle`; its version is the value of the label `sbob/version`.
+A fragment is a document (chapter 1). Its type is the value of the label `sbob/fragment-type`; its class is the value of the label `sbob/fragment-class`; its bundle is the value of the label `sbob/bundle`; its version is the value of the label `sbob/version`.
+
+| fragment type | role |
+|---|---|
+| `kernel` | host kernel and OS-level behaviour |
+| `runtime` | container runtime setup and entry behaviour, before the workload program runs |
+| `container` | workload behaviour of a container |
+| `other` | other host or auxiliary behaviour such as packages and custom overlays |
 
 | class | role |
 |---|---|
-| `base` | the behaviour the software needs wherever it runs |
+| `base` | the behaviour the software or host layer needs wherever it runs |
 | `admission` | what the place of deployment adds |
 | `overlay` | later additions and withdrawals |
-| `runtime` | the behaviour of the container runtime while it sets up a container or enters it, before the program it starts runs |
 
-**4.1.1** A fragment MUST carry one class from the table above when it is part of a bundle.
+**4.1.1** A fragment MUST carry one type from the fragment-type table and one class from the class table when it is part of a bundle.
 
-**4.1.2** A fragment of class `runtime` governs only the runtime stage of a container (4.7). It MUST NOT be combined with fragments of the other classes. Fragments of class `runtime` MUST be combined among themselves by 4.2 and 4.3, and the result is the runtime document of the subject.
+**4.1.2** A fragment of type `runtime` governs only the runtime stage of a container (4.7). It MUST NOT be combined with fragments of the other types. Fragments of type `runtime` MUST be combined among themselves by 4.2 and 4.3, and the result is the runtime document of the subject. During transition, a verifier MAY accept a legacy fragment carrying `sbob/fragment-class: runtime` with no `sbob/fragment-type` as type `runtime` and class `base`.
 
 ## 4.2 Stack order
 
-**4.2.1** Fragments MUST be stacked by class in the order `base`, `admission`, `overlay`. A fragment whose class is not one of these and is not `runtime` (4.1.2) stacks after all of them. Fragments of the same class keep their relative order.
+**4.2.1** Fragments of the same type MUST be stacked by class in the order `base`, `admission`, `overlay`. A fragment whose class is not one of these stacks after all of them. Fragments of the same type and class keep their relative order.
 
 **4.2.2** A composer MUST produce the same combined document whatever order the fragments arrive in. Where two fragments of the same class carry conflicting values for a keyed entry (4.3.6, 4.3.7, 4.3.8), the composer MUST break the tie by a rule that depends only on the content of the fragments.
 
@@ -249,7 +255,7 @@ A container runtime sets up a container in processes it starts for that purpose.
 
 **4.7.4** Membership in the runtime stage MUST be decided from the line of descent and the program replacement alone. The process name, the path of the runtime's executable, the status of any document and the kind of the container MUST NOT decide it.
 
-**4.7.5** Observations of the runtime stage MUST NOT be recorded into a document of a class other than `runtime`, and MUST NOT be judged against one. A learner SHOULD record them into the runtime document of the container. A verifier MUST judge them against the runtime document when one governs the container; when none does, it MAY exempt them from the rules that depend on a document.
+**4.7.5** Observations of the runtime stage MUST NOT be recorded into a document of a fragment type other than `runtime`, and MUST NOT be judged against one. A learner SHOULD record them into the runtime document of the container. A verifier MUST judge them against the runtime document when one governs the container; when none does, it MAY exempt them from the rules that depend on a document.
 
 **4.7.6** The runtime stage of each container is its own: the stage of an init container, a sidecar or a regular container, and the stage of every entry into a running container, belongs to the container it sets up or enters.
 
