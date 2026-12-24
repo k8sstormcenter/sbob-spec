@@ -27,7 +27,7 @@ A fragment is a document (chapter 1). Its type is the value of the label `sbob/f
 
 **4.1.1** A fragment MUST carry one type from the fragment-type table and one class from the class table when it is part of a bundle.
 
-**4.1.2** A fragment of type `runtime` governs only the runtime stage of a container (4.7). It MUST NOT be combined with fragments of the other types. Fragments of type `runtime` MUST be combined among themselves by 4.2 and 4.3, and the result is the runtime document of the subject. During transition, a verifier MAY accept a legacy fragment carrying `sbob/fragment-class: runtime` with no `sbob/fragment-type` as type `runtime` and class `base`.
+**4.1.2** A fragment of type `runtime` governs only the runtime stage of a container (4.7). It MUST NOT be combined with fragments of the other types. Fragments of type `runtime` MUST be combined among themselves by 4.2 and 4.3, and the result is the runtime document of the subject.
 
 ## 4.2 Stack order
 
